@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Arclo.ve • Architecture Toolkit</title>
+<style>
+*{box-sizing:border-box}body{background:#101416;color:#f3f1e9;font:16px system-ui;margin:auto;max-width:1070px;padding:4vw}header,footer,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer{justify-content:space-between}header{font-size:22px;letter-spacing:-1px;font-weight:bold}small,footer,p,label{color:#acb9bb;font-size:14px;letter-spacing:0;line-height:1.6}h1{font:normal clamp(36px,6vw,66px) Georgia;margin:36px 0 20px}button,input{background:#1b2124;color:inherit;border:1px solid #394145;padding:11px;border-radius:8px;font-size:16px}button{cursor:pointer;font-size:14px}button:hover,button[aria-pressed=true]{background:#c6efae;color:#13251b}main{display:grid;grid-template-columns:2fr 3fr;gap:25px;margin:25px 0}input{display:block;width:100%;margin:5px 0 15px}article{background:#192022;border-radius:16px;padding:20px;min-width:0}svg{width:100%;background:radial-gradient(#384549 1px,transparent 1px) 0 0/14px 14px}strong{display:block;font-size:clamp(25px,4vw,40px);color:#c6efae;margin:15px 0 6px}footer{border-top:1px solid #364245;padding-top:16px} @media(max-width:650px){main{display:flex;flex-direction:column;gap:15px}section{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}label{min-width:0}header{margin-top:12px}article{padding:14px}nav{gap:5px}button{padding:9px}}
+</style>
+<header>arclo.ve <small>STUDIO TOOLS &nbsp; / &nbsp; 01–06</small></header>
+<h1 id=title></h1><nav></nav><main><section></section><article aria-live=polite></article></main>
+<footer>Concept studies only · Verify local codes and site constraints.<button onclick="openTool(active,true)">Reset inputs</button></footer>
+<script>
+const $=s=>document.querySelector(s),f=x=>+x.toFixed(4),green='#c6efae',blue='#83bccc',
+rect=(x,y,w,h,c=green)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" fill-opacity=".28" stroke="'+c+'"/>',
+line=(x,y,a,b,c=green)=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" stroke="'+c+'" stroke-width="2"/>',
+repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),
+show=(a,b,c,d)=>{$('article').innerHTML='<svg aria-hidden="true" viewBox="0 0 320 170">'+c+'</svg><strong>'+a+'</strong>'+b+'<p>'+d+'</p>'},
+tools=[
+['Site','Site capacity',[['Plot area · m²',4348.36],['FAR ratio',2],['Coverage · %',40,100]],(a,r,c)=>{
+let k=Math.sqrt(c/100);show(f(a*r)+' m²','Max footprint '+f(a*c/100)+' m²',rect(85,10,150,150,blue)+rect(160-75*k,85-75*k,150*k,150*k),'Total FAR-counted area = plot × ratio. Inner square shows coverage only. Setbacks excluded.')}],
+['Stairs','Straight stair',[['Floor height · mm',3500],['Max riser · mm',175],['Going · mm',280]],(h,m,g)=>{
+let n=Math.ceil(h/m);if(n<2||n>100)throw Error();let s=Math.min(290/((n-1)*g),140/h),x=g*s,y=h*s/n;show(n+' risers',f(h/n)+' mm each · '+(n-1)+' treads · '+f((n-1)*g/1000)+' m run',repeat(n,i=>line(15+i*x,155-i*y,15+i*x,155-(i+1)*y)+(i<n-1?line(15+i*x,155-(i+1)*y,15+(i+1)*x,155-(i+1)*y):'')),'Single flight geometry only. Upper floor is the last landing. Check intermediate landings and headroom.')}],
+['Units','Length converter',[['Metres',3.5]],()=>{}],
+['Parking','Parking bays',[['Lot width · m',15.24],['Lot depth · m',12.192],['Bay width · m',2.5],['Bay depth · m',5],['Aisle · m',6]],(w,h,b,d,a)=>{
+let n=Math.floor(w/b+1e-9),r=Math.max(0,Math.min(2,Math.floor((h-a)/d+1e-9))),s=Math.min(290/w,145/h);if(n>200)throw Error();show(n*r+' spaces',r+' rows · '+n+' bays per full row',rect(15,10,w*s,h*s,blue)+(r?rect(15,10+d*s,w*s,a*s,blue):'')+repeat(r,j=>repeat(n,i=>rect(15+i*b*s,10+j*(a+d)*s,b*s,d*s))),'90° bays along one aisle. Gross estimate before columns, entry, turning and accessible bays.')}],
+['Façade','Fin pattern',[['Columns',18,48,1],['Rows',6,20,1],['Rotation · °',55,90],['Wave cycles',2,10]],(n,r,a,k)=>{
+let x=288/n,y=140/r;show(n*r+' panels','Peak rotation ±'+a+'°',repeat(n,i=>repeat(r,j=>{let t=a*Math.sin(6.283185*(i/n*k+j/r))/180;return rect(16+x*i,15+j*y,x*.92*Math.cos(t),y*.88,t>0?green:blue)})),'Front elevation. Projected panel width varies with rotation. Colour shows direction.')}],
+['Shade','Horizontal overhang',[['Height to shade · m',2.1],['Solar altitude · °',45,89.99],['Sun offset from normal · °',0,89.99]],(h,a,b)=>{
+let d=h*Math.cos(b*Math.PI/180)/Math.tan(a*Math.PI/180),s=Math.min(134/h,266/d);show(f(d)+' m','Required projection',line(28,16,28,16+h*s)+line(28,16,28+d*s,16)+line(28+d*s,16,28,16+h*s,blue),'Section at one sun position. Assumes a vertical wall, sun in front and an infinitely wide overhang at window head.')}]]
+let active,cache={}
+tools[2][2]=[['Metres',3.5],['Whole feet',11,1e7,1],['Inches',5.79527559,1e8]]
+function openTool(i,reset=false){
+active=i;let [name,title,fields,calc]=tools[i];$('#title').textContent=title
+document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+$('section').innerHTML=fields.map(([l,v],j)=>'<label>'+l+'<input type=number step=any value="'+((!reset&&cache[i]?.[j]!==undefined)?cache[i][j]:v)+'"></label>').join('')
+let inputs=[...document.querySelectorAll('input')]
+function update(e){try{
+let v=inputs.map(t=>t.valueAsNumber),p=inputs.indexOf(e?.target)
+if(i===2){
+let m=p>0?(v[1]*12+v[2])*.0254:v[0]
+if(p>0&&(v[1]<0||v[2]<0||!Number.isInteger(v[1])))throw Error()
+if(!Number.isFinite(m)||m<0||m>1e7)throw Error()
+let inch=+(m/.0254).toFixed(6),ft=Math.floor(inch/12),part=+(inch-ft*12).toFixed(6)
+if(p>0)inputs[0].value=+m.toFixed(9);else{inputs[1].value=ft;inputs[2].value=part}
+show(ft+'′ '+part+'″',+m.toFixed(9)+' m · '+f(m*1000)+' mm',line(16,100,304,100)+repeat(49,j=>line(16+j*6,100,16+j*6,j%12?84:55)),'Edit metres or the feet and inches pair. Ruler is illustrative.')
+}else{
+if(v.some((x,j)=>!Number.isFinite(x)||x>(fields[j][2]??1e8)||x<((i===5&&j===2)||(i===4&&j>=2)?0:0.000001)||(fields[j][3]&&!Number.isInteger(x))))throw Error()
+calc(...v)}
+cache[i]=inputs.map(t=>t.value)
+}catch{$('article').textContent='Check the dimensions and ranges. Use positive values, whole counts, coverage up to 100% and solar angles below 90°.'}}
+$('section').oninput=update;update()}
+tools.forEach(([n],i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>openTool(i);$('nav').append(b)});openTool(0)
+</script></html>
